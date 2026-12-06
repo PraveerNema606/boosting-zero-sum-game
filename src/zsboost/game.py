@@ -17,15 +17,3 @@ def run_game(M, eta, T):
         q /= q.sum()
     p_bar = pick_counts/T
     return np.array(margin_history), p_bar, q
-
-M_toy = np.array([
-    [-1,  1,  1],
-    [ 1, -1,  1],
-    [ 1,  1, -1],
-])
-
-history, p_bar, q_final = run_game(M_toy, eta=0.5, T=3)
-
-print(history)    # [-1.          0.          0.33333333]
-print(p_bar)      # [0.33333333  0.33333333  0.33333333]
-print(q_final.sum())  # Approximately 1.0
