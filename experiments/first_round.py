@@ -4,11 +4,13 @@ M = np.load("results/data/M_train.npy")
 
 print("Matrix shape:", M.shape)
 print("Values in M:", np.unique(M))
+
 scores = M.mean(axis=0)
 first_stump = int(np.argmax(scores))
 
 print("First stump index:", first_stump)
 print("First stump score:", scores[first_stump])
+
 eta = 0.5
 n_images = M.shape[0]
 q = np.full(n_images, 1.0/n_images)
