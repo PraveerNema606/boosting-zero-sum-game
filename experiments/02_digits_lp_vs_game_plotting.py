@@ -10,6 +10,7 @@ T = 1000
 eta = np.sqrt(2 * np.log(M.shape[0]) / T)
 
 history, p_bar, _ = run_game(M, eta, T)
+np.save("results/data/p_game_1000.npy", p_bar)
 np.testing.assert_allclose(history[-1], (M @ p_bar).min())
 
 print(f"Learning rate: {eta:.4f}")
