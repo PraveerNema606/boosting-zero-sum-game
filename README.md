@@ -64,23 +64,11 @@ subject to  Mᵀq ≤ t·1
 Here Mᵀ is the transpose of M, and 1 is the all-ones vector, so "Mᵀq ≤ t·1" means "every entry of Mᵀq is at most t".
 The optimal value of the dual is called t*.
 
-## Theory written as Theorem 1 in our .tex doc 
 By LP duality the two optimal values are equal:
 ```
 γ* = t*
 ```
 In src/zsboost, `lp.py`, `solve_primal` solves the first LP and `solve_dual` solves this one, and `solve_lp` checks that the two values agree.
-
-## Hand example: the 3×3 matrix
-
-Take 3 examples and 3 stumps, where every stump makes exactly one mistake, each on a different example:
-
-```
-          stump 1   stump 2   stump 3
-ex. 1       -1        +1        +1
-ex. 2       +1        -1        +1
-ex. 3       +1        +1        -1
-```
 
 ## Tests
 
@@ -88,11 +76,14 @@ The tests live in `tests/` and are run with `pytest`. They check that the code g
 
 ### `tests/test_lp.py`: LP on the hand example
 
-This file runs the three functions of `src/zsboost/lp.py` on the 3×3 hand-example matrix 
+This file runs the three functions of `src/zsboost/lp.py` on the **3×3 hand-example** matrix : 
+Take 3 examples and 3 stumps, where every stump makes exactly one mistake, each on a different example:
+
 ```
-M = [[-1,  1,  1],
-     [ 1, -1,  1],
-     [ 1,  1, -1]]
+          stump 1   stump 2   stump 3
+ex. 1       -1        +1        +1
+ex. 2       +1        -1        +1
+ex. 3       +1        +1        -1
 ```
 
 and checks the answer we derived by hand:
