@@ -69,7 +69,7 @@ By LP duality the two optimal values are equal:
 ```
 γ* = t*
 ```
-In `lp.py`, `solve_primal` solves the first LP and `solve_dual` solves this one, and `solve_lp` checks that the two values agree.
+In src/zsboost, `lp.py`, `solve_primal` solves the first LP and `solve_dual` solves this one, and `solve_lp` checks that the two values agree.
 
 ## Hand example: the 3×3 matrix
 
