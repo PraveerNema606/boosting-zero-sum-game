@@ -18,7 +18,7 @@ It is the weighted total of "correct (+1) or wrong (-1)" for that example.
   
 **Question of the project.** Is there a vote p for which the minimum margin is positive, so that the vote is correct on every example?
 
-## L.P Formulation as a Max-Min Problem
+# L.P Formulation as a Max-Min Problem
 For a vote p, the worst margin is minᵢ (Mp)ᵢ. We want the vote with the best worst margin:
 
 ```
@@ -80,3 +80,38 @@ Take 3 examples and 3 stumps, where every stump makes exactly one mistake, each 
 ex. 1       -1        +1        +1
 ex. 2       +1        -1        +1
 ex. 3       +1        +1        -1
+```
+
+## Tests
+
+The tests live in `tests/` and are run with `pytest`. They check that the code gives the right answer on cases where we already know it.
+
+### `tests/test_lp.py`: LP on the hand example
+
+This file runs the three functions of `src/zsboost/lp.py` on the 3×3 hand-example matrix 
+```
+M = [[-1,  1,  1],
+     [ 1, -1,  1],
+     [ 1,  1, -1]]
+```
+
+and checks the answer we derived by hand:
+
+| Test | Function | What it checks |
+|---|---|---|
+| `test_primal_hand_example` | `solve_primal` | γ* = 1/3 and p* = (1/3, 1/3, 1/3) |
+| `test_dual_hand_example` | `solve_dual` | t* = 1/3 and q* = (1/3, 1/3, 1/3) |
+| `test_solve_lp_hand_example` | `solve_lp` | γ* = 1/3, and p and q are valid weights (not negative, sum to 1) |
+
+If all three pass, the LP code reproduces the hand calculation, and the primal and dual values agree (γ* = t*).
+
+### How to run
+
+From the main folder of the repo:
+
+```
+pip install pytest
+$env:PYTHONPATH="src"; python -m pytest tests/test_lp.py -v
+```
+
+Expected result: `3 passed`.
