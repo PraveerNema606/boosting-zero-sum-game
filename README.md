@@ -52,6 +52,25 @@ What the sign of γ* tells us:
 | γ* = 0 | the best vote only ties on its worst example |
 | γ* < 0 | no vote classifies every example correctly |
 
+The dual of the LP above is the following LP, with a weight qᵢ for every example and one extra number t:
+
+```
+minimise    t
+subject to  Mᵀq ≤ t·1
+            q₁ + … + qₙ = 1
+            q ≥ 0,  t free
+```
+
+Here Mᵀ is the transpose of M, and 1 is the all-ones vector, so "Mᵀq ≤ t·1" means "every entry of Mᵀq is at most t".
+The optimal value of the dual is called t*.
+
+## Theory written as Theorem 1 in our .tex doc 
+By LP duality the two optimal values are equal:
+```
+γ* = t*
+```
+In `lp.py`, `solve_primal` solves the first LP and `solve_dual` solves this one, and `solve_lp` checks that the two values agree.
+
 ## Hand example: the 3×3 matrix
 
 Take 3 examples and 3 stumps, where every stump makes exactly one mistake, each on a different example:
