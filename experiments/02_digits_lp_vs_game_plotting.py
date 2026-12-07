@@ -19,6 +19,8 @@ print(f"Final minimum training margin: {history[-1]:.4f}")
 plt.plot(np.arange(1, T + 1), history, label="Repeated game")
 plt.xlabel("Round")
 plt.ylabel("Minimum training margin")
+gamma_star = 0.07286101865577715
+plt.axhline(gamma_star, color="tab:red", linestyle="--", label="LP optimum")
 plt.legend()
 plt.tight_layout()
 
@@ -26,3 +28,4 @@ output = Path("results/figures/digits_convergence.png")
 output.parent.mkdir(parents=True, exist_ok=True)
 plt.savefig(output, dpi=150)
 print(f"Saved plot to {output}")
+print(f"Gap to LP optimum: {gamma_star - history[-1]:.6f}")
