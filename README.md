@@ -17,3 +17,47 @@ It is the weighted total of "correct (+1) or wrong (-1)" for that example.
 - Margin < 0: the vote gets example i wrong.
   
 **Question of the project.** Is there a vote p for which the minimum margin is positive, so that the vote is correct on every example?
+
+## L.P Formulation as a Max-Min Problem
+For a vote p, the worst margin is minᵢ (Mp)ᵢ. We want the vote with the best worst margin:
+
+```
+maximise over p     minᵢ (Mp)ᵢ
+subject to          pⱼ ≥ 0 for every j
+                    p₁ + p₂ + … + pₘ = 1
+```
+or taking the inner min function as a new variable gamma we get :
+
+**γ** is the guaranteed margin: every example gets margin at least γ.
+```
+maximise    γ
+subject to  Mp ≥ γ·1
+            p₁ + … + pₘ = 1
+            p ≥ 0,  γ free
+```
+ This is a linear program: the objective and every constraint are linear in the unknowns (p₁, …, pₘ, γ).
+ The optimal value of the LP is called γ*:
+```
+γ* = max over p of minᵢ (Mp)ᵢ
+```
+It is the best minimum margin that any vote can achieve. An optimal solution (p*, γ*) gives:
+- the best vote p*, and
+- a guarantee that every example has margin at least γ* under p*.
+
+What the sign of γ* tells us:
+
+| Value | Meaning |
+|---|---|
+| γ* > 0 | some vote classifies every example correctly |
+| γ* = 0 | the best vote only ties on its worst example |
+| γ* < 0 | no vote classifies every example correctly |
+
+## Hand example: the 3×3 matrix
+
+Take 3 examples and 3 stumps, where every stump makes exactly one mistake, each on a different example:
+
+```
+          stump 1   stump 2   stump 3
+ex. 1       -1        +1        +1
+ex. 2       +1        -1        +1
+ex. 3       +1        +1        -1
