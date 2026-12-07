@@ -7,7 +7,7 @@
 **Game matrix M:** One row per example and one column per stump: 
 - `M_ij = +1` means stump j is correct on example i.
 - `M_ij = -1` means stump j is wrong on example i.
-- 
+  
 **Margin.** The margin of example i under the vote p is
 
     (Mp)_i = sum over j of M_ij * p_j
