@@ -278,3 +278,16 @@ Check: (Mp)ᵢ = S[i] / 3 = 1/3 for every example.
 
 **To see the LP and the repeated game side by side on the 3×3 example, run `experiments/01_toy_lp_vs_game.py`: the LP gives γ\* = 1/3 directly, and the game's minimum margin reaches 1/3 after 3 rounds.**
 **Run the toy experiment:** `$env:PYTHONPATH="src"; python experiments/01_toy_lp_vs_game.py`
+
+# The digits data
+## The images
+We use the digits dataset from scikit-learn. Each image is an 8×8 grid of pixels,
+and each pixel is a brightness number from 0 (blank) to 16 (darkest ink). An image is therefore a list of 64 numbers.
+
+We keep only the digits 3 and 8, which gives 357 images (183 threes and 174 eights).
+The labels are y = +1 for the digit 8 and y = -1 for the digit 3.
+
+The images are split randomly into 249 training images and 108 test images,
+with the same proportion of 3s and 8s in both groups (`load_digits_38` in `src/zsboost/data.py`).
+The training images are used to build the game matrix and to play the game.
+The test images are held out: they are used only to measure accuracy on images that the vote has never seen.
