@@ -305,3 +305,21 @@ So there are 64 × 2 = 128 stumps:
 
 On every image exactly one of a stump and its twin is correct, so their entries in M are always opposite (+1 and -1).
 This is built by `stump_predictions` in `src/zsboost/stumps.py`.
+
+## The game matrix M
+
+For a training image x_i with label y_i and a stump h_j, the entry of the matrix is
+
+```
+M[i][j] = y_i * h_j(x_i)
+```
+
+so it is +1 if the stump classifies the image correctly and -1 otherwise.
+The rows of M are the 249 training images and the columns are the 128 stumps, so M is a 249 × 128 matrix with entries +1 and -1.
+It is built by `build_M` in `src/zsboost/stumps.py` and saved as `results/data/M_train.npy`.
+
+Two facts about this matrix:
+
+- The best single stump (stump 42, "pixel 42 ≥ 8") is correct on 83.9% of the training images.
+- Every stump has a twin with exactly opposite entries, so the uniform vote has margin exactly 0 on every image.
+  The best worst-case margin γ* is therefore at least 0.
