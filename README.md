@@ -316,10 +316,12 @@ M[i][j] = y_i * h_j(x_i)
 
 so it is +1 if the stump classifies the image correctly and -1 otherwise.
 The rows of M are the 249 training images and the columns are the 128 stumps, so M is a 249 × 128 matrix with entries +1 and -1.
-It is built by `build_M` in `src/zsboost/stumps.py` and saved as `results/data/M_train.npy`.
+
+**It is built by `build_M` in `src/zsboost/stumps.py`. The matrix used by the experiments is stored in `results/data/M_train.npy`, and `tests/test_stumps.py` checks that it is exactly what `build_M` produces.**
 
 Two facts about this matrix:
 
 - The best single stump (stump 42, "pixel 42 ≥ 8") is correct on 83.9% of the training images.
 - Every stump has a twin with exactly opposite entries, so the uniform vote has margin exactly 0 on every image.
   The best worst-case margin γ* is therefore at least 0.
+  
