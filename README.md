@@ -190,7 +190,7 @@ There is one parameter, the learning rate **η > 0**, and the number of rounds *
 
 A small η needs many rounds. A large η overreacts. Theorem 4 says that with η = √(2 ln n / T) the gap to γ* is at most √(2 ln n / T).
 
-### Worked example: the 3×3 matrix with η = 0.5
+### Worked example by hand: the 3×3 matrix, η = 0.5, T=3 rounds
 
 ```
           stump 1   stump 2   stump 3
@@ -199,12 +199,79 @@ ex. 2       +1        -1        +1
 ex. 3       +1        +1        -1
 ```
 
-| Round | q at the start | Stump chosen | S after the round | Minimum margin = min S / t |
-|---|---|---|---|---|
-| 1 | (0.333, 0.333, 0.333) | stump 1 (tie, first one) | (-1, +1, +1) | -1 |
-| 2 | (0.576, 0.212, 0.212) | stump 2 (tie with stump 3) | (0, 0, +2) | 0 |
-| 3 | (0.422, 0.422, 0.155) | stump 3 | (+1, +1, +1) | 1/3 |
+**Initialise:** q = (1/3, 1/3, 1/3), S = (0, 0, 0), count = (0, 0, 0).
 
-Each stump was chosen once, so the vote is (1/3, 1/3, 1/3) and its minimum margin is 1/3.
-That is exactly the LP optimum γ* = 1/3.
+#### Round 1
+
+1. Weighted scores s = qᵀM:
+   - stump 1: (-1 + 1 + 1)/3 = 0.3333
+   - stump 2: (+1 - 1 + 1)/3 = 0.3333
+   - stump 3: (+1 + 1 - 1)/3 = 0.3333
+2. All three tie, so we take the smallest index: **j\* = 1**.
+3. Stump 1's column is (-1, +1, +1), so S = (0, 0, 0) + (-1, +1, +1) = **(-1, +1, +1)**.
+4. count = (1, 0, 0).
+5. Minimum margin: min S / 1 = **-1**.
+6. Update q. The factors exp(-η · M[i][1]) are (e^0.5, e^-0.5, e^-0.5) = (1.6487, 0.6065, 0.6065):
+
+| | ex. 1 | ex. 2 | ex. 3 | sum |
+|---|---|---|---|---|
+| old q | 0.3333 | 0.3333 | 0.3333 | |
+| factor | 1.6487 | 0.6065 | 0.6065 | |
+| old q × factor | 0.5496 | 0.2022 | 0.2022 | 0.9539 |
+| **new q** (÷ sum) | **0.5761** | **0.2119** | **0.2119** | 1 |
+
+Example 1 was missed, so it now has more than half of the weight.
+
+#### Round 2
+
+1. Weighted scores with q = (0.5761, 0.2119, 0.2119):
+   - stump 1: -0.5761 + 0.2119 + 0.2119 = -0.1522
+   - stump 2: 0.5761 - 0.2119 + 0.2119 = 0.5761
+   - stump 3: 0.5761 + 0.2119 - 0.2119 = 0.5761
+2. Stumps 2 and 3 tie, so we take the smaller index: **j\* = 2**. (Stump 2 gets example 1 right.)
+3. Stump 2's column is (+1, -1, +1), so S = (-1, +1, +1) + (+1, -1, +1) = **(0, 0, +2)**.
+4. count = (1, 1, 0).
+5. Minimum margin: min S / 2 = 0 / 2 = **0**.
+6. Update q. The factors are (e^-0.5, e^0.5, e^-0.5) = (0.6065, 1.6487, 0.6065):
+
+| | ex. 1 | ex. 2 | ex. 3 | sum |
+|---|---|---|---|---|
+| old q | 0.5761 | 0.2119 | 0.2119 | |
+| factor | 0.6065 | 1.6487 | 0.6065 | |
+| old q × factor | 0.3494 | 0.3494 | 0.1285 | 0.8274 |
+| **new q** (÷ sum) | **0.4223** | **0.4223** | **0.1554** | 1 |
+
+Example 3 has the highest score (S = 2), so it has the lowest weight.
+
+#### Round 3
+
+1. Weighted scores with q = (0.4223, 0.4223, 0.1554):
+   - stump 1: -0.4223 + 0.4223 + 0.1554 = 0.1554
+   - stump 2: 0.4223 - 0.4223 + 0.1554 = 0.1554
+   - stump 3: 0.4223 + 0.4223 - 0.1554 = 0.6893
+2. The largest score is stump 3: **j\* = 3**.
+3. Stump 3's column is (+1, +1, -1), so S = (0, 0, 2) + (+1, +1, -1) = **(1, 1, 1)**.
+4. count = (1, 1, 1).
+5. Minimum margin: min S / 3 = **1/3**.
+6. Update q. The factors are (0.6065, 0.6065, 1.6487):
+
+| | ex. 1 | ex. 2 | ex. 3 | sum |
+|---|---|---|---|---|
+| old q | 0.4223 | 0.4223 | 0.1554 | |
+| factor | 0.6065 | 0.6065 | 1.6487 | |
+| old q × factor | 0.2561 | 0.2561 | 0.2561 | 0.7684 |
+| **new q** (÷ sum) | **0.3333** | **0.3333** | **0.3333** | 1 |
+
+Every example has the same score, so q is uniform again. The game ends here because T = 3.
+
+#### Result
+
+| Round | Stump chosen | S after the round | Minimum margin |
+|---|---|---|---|
+| 1 | stump 1 | (-1, +1, +1) | -1 |
+| 2 | stump 2 | (0, 0, +2) | 0 |
+| 3 | stump 3 | (+1, +1, +1) | 1/3 |
+
+The vote is count / T = (1/3, 1/3, 1/3), with minimum margin 1/3. This equals the LP optimum γ* = 1/3 and the LP's p*.
+Check: (Mp)ᵢ = S[i] / 3 = 1/3 for every example.
 
