@@ -291,3 +291,17 @@ The images are split randomly into 249 training images and 108 test images,
 with the same proportion of 3s and 8s in both groups (`load_digits_38` in `src/zsboost/data.py`).
 The training images are used to build the game matrix and to play the game.
 The test images are held out: they are used only to measure accuracy on images that the vote has never seen.
+## The stumps
+
+A stump looks at a single pixel and asks: is its brightness at least 8?
+If yes it predicts +1 (the digit 8), otherwise -1 (the digit 3).
+The 64 pixels give 64 stumps.
+
+We also include the opposite of every stump (it predicts -1 where the original predicts +1, and the other way round).
+So there are 64 × 2 = 128 stumps:
+
+- stumps 0 to 63: "pixel ≥ 8 means 8",
+- stumps 64 to 127: the twins, "pixel ≥ 8 means 3".
+
+On every image exactly one of a stump and its twin is correct, so their entries in M are always opposite (+1 and -1).
+This is built by `stump_predictions` in `src/zsboost/stumps.py`.
