@@ -156,43 +156,28 @@ The game keeps three things from round to round:
 
 There is one parameter, the learning rate **η > 0**, and the number of rounds **T**.
 
-### One round
+### Algorithm for playing one round 
+**Input:** the matrix M (n examples × m stumps), the learning rate η > 0, the number of rounds T.
 
-1. **The voter chooses a stump.** For every stump j compute its weighted score (qᵀM)ⱼ.
-   The voter picks the stump j with the largest score (the first one if there is a tie).
-   These are the stump's average payoffs on the examples the tester currently cares about.
-2. **Update the record.** For every example i, add the payoff M[i][j] to S[i], and add 1 to count[j].
-3. **The tester reacts.** Multiply every weight by exp(-η · M[i][j]) and divide by the sum so the weights add up to 1:
+**Initialise**
+1. q = (1/n, …, 1/n)   (uniform weights on the examples)
+2. S = (0, …, 0)   (one score per example)
+3. count = (0, …, 0)   (one counter per stump)
 
-```
-stump right on example i (M = +1):   qᵢ is multiplied by e^(-η)   (weight goes down)
-stump wrong on example i (M = -1):   qᵢ is multiplied by e^(+η)   (weight goes up)
-```
+**For each round t = 1, 2, …, T:**
+1. Compute the weighted score of every stump: s = qᵀM, so sⱼ = Σᵢ qᵢ M[i][j].
+2. Choose the best stump: j* = argmaxⱼ sⱼ (the smallest index if there is a tie).
+3. Update the scoreboard: S[i] = S[i] + M[i][j*] for every example i.
+4. Update the counter: count[j*] = count[j*] + 1.
+5. Record the minimum margin of the current vote: margin_t = (min over i of S[i]) / t.
+6. Update the tester's weights: qᵢ = qᵢ · exp(-η · M[i][j*]) for every i, then divide by the sum so that q₁ + … + qₙ = 1.
+7. Go back to step 1 for the next round.
 
-Examples that the chosen stump gets wrong gain weight, so the next stump is chosen to fix them.
-
-Because the factors multiply up over the rounds, q depends only on the scoreboard:
-
-```
-qᵢ  is proportional to  exp(-η · S[i])
-```
-
-so a low score means a high weight, and the tester always looks at the examples that are doing worst.
-
-### The vote and its margin
-
-After t rounds the vote is the frequency of each stump:
-```
-pⱼ = count[j] / t
-```
-Its margin on example i is
-```
-(Mp)ᵢ = S[i] / t
-```
-so the minimum margin of the vote after t rounds is (min over i of S[i]) / t.
-The vote is positive on every example exactly when every entry of S is positive.
-The game runs for a fixed number of rounds T. There is no stopping rule.
-
+**Output**
+- the vote p, with pⱼ = count[j] / T,
+- the list margin₁, …, margin_T,
+- the final weights q.
+  
 ### The learning rate η
 
 η sets how strongly the tester reacts. Each round an example's weight is multiplied by e^(+η) when it was missed and by e^(-η) when it was handled:
@@ -205,7 +190,7 @@ The game runs for a fixed number of rounds T. There is no stopping rule.
 
 A small η needs many rounds. A large η overreacts. Theorem 4 says that with η = √(2 ln n / T) the gap to γ* is at most √(2 ln n / T).
 
-## Worked example: the 3×3 matrix with η = 0.5
+### Worked example: the 3×3 matrix with η = 0.5
 
 ```
           stump 1   stump 2   stump 3
