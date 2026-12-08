@@ -106,3 +106,120 @@ $env:PYTHONPATH="src"; python -m pytest tests/test_lp.py -v
 ```
 
 Expected result: `3 passed`.
+
+# The game behind the LP
+
+## The two players
+
+The matrix M defines a zero-sum game between two players:
+
+- the **voter** chooses a stump j (a column of M) and wants a **high** payoff,
+- the **tester** chooses an example i (a row of M) and wants a **low** payoff.
+## Mixed strategies
+
+The players may randomise:
+
+- the voter plays a vote p over the stumps (pⱼ ≥ 0, p₁ + … + pₘ = 1),
+- the tester plays weights q over the examples (qᵢ ≥ 0, q₁ + … + qₙ = 1).
+
+The expected payoff is the margin of the vote averaged with the tester's weights:
+
+```
+qᵀMp = Σᵢ qᵢ (Mp)ᵢ
+```
+
+### What each player wants
+
+- The voter wants a vote with a good worst case, whichever example the tester picks:
+
+```
+max over p of minᵢ (Mp)ᵢ
+```
+
+- The tester wants weights for which even the best stump looks bad:
+
+```
+min over q of maxⱼ (qᵀM)ⱼ
+```
+Till now, we have simulated this by one-shot LP solver in src/zsboost/lp.py and tested it on handwritten example in tests/test_lp.py, Next, we simulate it using a repeated game. 
+
+## The repeated game
+
+### Setup
+
+The game keeps three things from round to round:
+
+- **q**: the tester's weight on each example. It starts uniform, qᵢ = 1/n.
+- **S**: a scoreboard with one number per example, starting at 0.
+  S[i] = (rounds in which the chosen stump was right on example i) - (rounds in which it was wrong on it).
+- **count**: how many times each stump has been chosen, starting at 0.
+
+There is one parameter, the learning rate **η > 0**, and the number of rounds **T**.
+
+### One round
+
+1. **The voter chooses a stump.** For every stump j compute its weighted score (qᵀM)ⱼ.
+   The voter picks the stump j with the largest score (the first one if there is a tie).
+   These are the stump's average payoffs on the examples the tester currently cares about.
+2. **Update the record.** For every example i, add the payoff M[i][j] to S[i], and add 1 to count[j].
+3. **The tester reacts.** Multiply every weight by exp(-η · M[i][j]) and divide by the sum so the weights add up to 1:
+
+```
+stump right on example i (M = +1):   qᵢ is multiplied by e^(-η)   (weight goes down)
+stump wrong on example i (M = -1):   qᵢ is multiplied by e^(+η)   (weight goes up)
+```
+
+Examples that the chosen stump gets wrong gain weight, so the next stump is chosen to fix them.
+
+Because the factors multiply up over the rounds, q depends only on the scoreboard:
+
+```
+qᵢ  is proportional to  exp(-η · S[i])
+```
+
+so a low score means a high weight, and the tester always looks at the examples that are doing worst.
+
+### The vote and its margin
+
+After t rounds the vote is the frequency of each stump:
+```
+pⱼ = count[j] / t
+```
+Its margin on example i is
+```
+(Mp)ᵢ = S[i] / t
+```
+so the minimum margin of the vote after t rounds is (min over i of S[i]) / t.
+The vote is positive on every example exactly when every entry of S is positive.
+The game runs for a fixed number of rounds T. There is no stopping rule.
+
+### The learning rate η
+
+η sets how strongly the tester reacts. Each round an example's weight is multiplied by e^(+η) when it was missed and by e^(-η) when it was handled:
+
+| η | weight of a missed example | weight of a handled example | behaviour |
+|---|---|---|---|
+| 0.1 | × 1.11 | × 0.90 | gentle, weights stay near uniform, slow progress |
+| 0.5 | × 1.65 | × 0.61 | moderate |
+| 2 | × 7.4 | × 0.14 | aggressive, weights jump to the worst examples, the margin oscillates |
+
+A small η needs many rounds. A large η overreacts. Theorem 4 says that with η = √(2 ln n / T) the gap to γ* is at most √(2 ln n / T).
+
+## Worked example: the 3×3 matrix with η = 0.5
+
+```
+          stump 1   stump 2   stump 3
+ex. 1       -1        +1        +1
+ex. 2       +1        -1        +1
+ex. 3       +1        +1        -1
+```
+
+| Round | q at the start | Stump chosen | S after the round | Minimum margin = min S / t |
+|---|---|---|---|---|
+| 1 | (0.333, 0.333, 0.333) | stump 1 (tie, first one) | (-1, +1, +1) | -1 |
+| 2 | (0.576, 0.212, 0.212) | stump 2 (tie with stump 3) | (0, 0, +2) | 0 |
+| 3 | (0.422, 0.422, 0.155) | stump 3 | (+1, +1, +1) | 1/3 |
+
+Each stump was chosen once, so the vote is (1/3, 1/3, 1/3) and its minimum margin is 1/3.
+That is exactly the LP optimum γ* = 1/3.
+
