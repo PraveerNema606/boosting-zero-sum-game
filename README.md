@@ -275,3 +275,4 @@ Every example has the same score, so q is uniform again. The game ends here beca
 The vote is count / T = (1/3, 1/3, 1/3), with minimum margin 1/3. This equals the LP optimum γ* = 1/3 and the LP's p*.
 Check: (Mp)ᵢ = S[i] / 3 = 1/3 for every example.
 
+**To see the LP and the repeated game side by side on the 3×3 example, run `experiments/01_toy_lp_vs_game.py`: the LP gives γ\* = 1/3 directly, and the game's minimum margin reaches 1/3 after 3 rounds.**
