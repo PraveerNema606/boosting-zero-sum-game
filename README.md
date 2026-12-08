@@ -191,7 +191,7 @@ There is one parameter, the learning rate **η > 0**, and the number of rounds *
 A small η needs many rounds. A large η overreacts. Theorem 4 says that with η = √(2 ln n / T) the gap to γ* is at most √(2 ln n / T).
 
 ### Worked example by hand: the 3×3 matrix, η = 0.5, T=3 rounds
-
+This example is tested by running the code from src/zsboost/game.py on tests/test_game.py
 ```
           stump 1   stump 2   stump 3
 ex. 1       -1        +1        +1
