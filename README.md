@@ -192,6 +192,7 @@ A small η needs many rounds. A large η overreacts. Theorem 4 says that with η
 
 ### Worked example by hand: the 3×3 matrix, η = 0.5, T=3 rounds
 This example is tested by running the code from src/zsboost/game.py on tests/test_game.py
+**Run the game tests:** `$env:PYTHONPATH="src"; python -m pytest tests/test_game.py -v`
 ```
           stump 1   stump 2   stump 3
 ex. 1       -1        +1        +1
@@ -276,3 +277,4 @@ The vote is count / T = (1/3, 1/3, 1/3), with minimum margin 1/3. This equals th
 Check: (Mp)ᵢ = S[i] / 3 = 1/3 for every example.
 
 **To see the LP and the repeated game side by side on the 3×3 example, run `experiments/01_toy_lp_vs_game.py`: the LP gives γ\* = 1/3 directly, and the game's minimum margin reaches 1/3 after 3 rounds.**
+**Run the toy experiment:** `$env:PYTHONPATH="src"; python experiments/01_toy_lp_vs_game.py`
