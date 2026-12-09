@@ -1,0 +1,8 @@
+vote                 min_margin train_acc  test_acc  stumps
+best single stump       -1.0000    0.8394    0.8889       1
+uniform vote             0.0000    0.4859    0.4907     128
+game T=10               -0.2000    0.9799    0.9722      10
+game T=100               0.0400    1.0000    0.9815      27
+game T=1000              0.0640    1.0000    0.9630      33
+game T=5000              0.0688    1.0000    0.9630      34
+LP-optimal vote          0.0729    1.0000    0.9630      29
