@@ -326,3 +326,27 @@ Two facts about this matrix:
   The best worst-case margin γ* is therefore at least 0.
   
 To get the one-shot LP value on the digits matrix, run `experiments/02_digits_lp_value.py`: it solves the LP on `results/data/M_train.npy` and prints γ\*, which should be about 0.0729.
+
+### Experiment 3: the repeated game against the LP value (`experiments/03_digits_lp_vs_game_plotting.py`)
+
+This script plays the repeated game on the 249 × 128 digits training matrix for T = 1000 rounds,
+records the minimum margin of the vote after every round, and plots it against the LP optimum γ* = 0.0729 (computed with `solve_lp`).
+
+Run it with `$env:PYTHONPATH="src"; python experiments/03_digits_lp_vs_game_plotting.py`.
+It prints the learning rate (0.1050), the final minimum training margin (0.0640) and the gap to the LP value (0.0089).
+
+**The learning rate.** We use η = √(2 ln n / T) ≈ 0.105, with n = 249 images and T = 1000 rounds.
+It comes from Theorem 4, which bounds the gap between the game's minimum margin and γ* by
+
+```
+(ln n) / (η T)  +  η / 2
+```
+
+The first term shrinks when η is larger (the tester reacts faster); the second grows with η (the tester overreacts).
+The two terms are equal when η = √(2 ln n / T), which minimises the sum, and then the gap is at most √(2 ln n / T) ≈ 0.105.
+
+**The plot** is saved as `results/figures/digits_convergence.png`: the game's minimum training margin against the round number,
+with the LP optimum as a red dashed line.
+
+The margin starts at -1, becomes positive after about 150 rounds, approaches γ* from below, and ends at 0.064, only 0.009 below it.
+This is far smaller than the worst-case bound of 0.105.
