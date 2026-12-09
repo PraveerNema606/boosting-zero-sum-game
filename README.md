@@ -325,3 +325,4 @@ Two facts about this matrix:
 - Every stump has a twin with exactly opposite entries, so the uniform vote has margin exactly 0 on every image.
   The best worst-case margin γ* is therefore at least 0.
   
+To get the one-shot LP value on the digits matrix, run `experiments/02_digits_lp_value.py`: it solves the LP on `results/data/M_train.npy` and prints γ\*, which should be about 0.0729.
