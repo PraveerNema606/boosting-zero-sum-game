@@ -6,3 +6,73 @@ game T=100               0.0400    1.0000    0.9815      27
 game T=1000              0.0640    1.0000    0.9630      33
 game T=5000              0.0688    1.0000    0.9630      34
 LP-optimal vote          0.0729    1.0000    0.9630      29
+
+
+EXPLANATION OF THE TABLE: -
+Each row is one vote, that is, a set of weights on the 128 stumps.
+Each column measures that vote in a different way.
+------------------------------------------------------------
+Column 1: vote
+------------------------------------------------------------
+The name of the vote.
+  best single stump : all the weight on the one best stump
+  uniform vote      : equal weight on all 128 stumps
+  game T=...        : the vote of the repeated game after that many rounds
+  LP-optimal vote   : the exact best vote from the one-shot LP
+------------------------------------------------------------
+Column 2: min_margin
+------------------------------------------------------------
+The margin of the worst training image.
+Every training image has a margin (Mp)_i. It is positive if the vote gets
+that image right and negative if it gets it wrong. A bigger number means a
+more confident vote. This column keeps only the smallest margin.
+
+  -1.0000 (best single stump): the one stump is completely wrong on at
+          least one image.
+  0.0000 (uniform vote): all margins are 0, so the vote has no opinion.
+  -0.2000 (game T=10): still wrong on some images.
+  0.0400, 0.0640, 0.0688: above 0, so every training image is correct,
+          and the number keeps growing with T.
+  0.0729 (LP-optimal): this is gamma*. No vote can have a larger number
+          in this column. That is why the game's numbers get close to it
+          but never pass it.
+------------------------------------------------------------
+Column 3: train_acc
+------------------------------------------------------------
+The fraction of the 249 training images the vote classifies correctly.
+1.0000 means all of them.
+This column is tied to min_margin. Once min_margin is above 0, every image
+is correct, so train_acc is 1.0000. That is why it jumps to 1.0000 at T=100,
+where min_margin first becomes positive (0.0400).
+------------------------------------------------------------
+Column 4: test_acc
+------------------------------------------------------------
+The fraction of the 108 test images the vote classifies correctly.
+The vote never saw these images while it was being built, so this is the
+honest score: how well it works on new images.
+The uniform vote has 0.4907, about a coin flip, as expected for a vote with
+no signal. The best single stump gets 0.8889, and the voted versions get
+0.96 to 0.98.
+------------------------------------------------------------
+Column 5: stumps
+------------------------------------------------------------
+How many of the 128 stumps have nonzero weight in the vote. It shows how
+simple or complicated the vote is.
+  The best single stump uses 1.
+  The uniform vote uses all 128.
+  The game uses 10 stumps at T=10, because it picks one stump per round and
+  cannot use more stumps than rounds. It uses 34 stumps at T=5000.
+  The LP vote uses 29.
+------------------------------------------------------------
+What the table says overall
+------------------------------------------------------------
+1. Voting beats a single stump. Test accuracy goes from 0.8889 to about
+   0.96 to 0.98.
+2. The game gets close to the LP. Its min_margin goes from -0.2 up to
+   0.0688, against the best possible 0.0729.
+3. A positive margin means 100% training accuracy. This answers the
+   project's first question: yes, the vote can be positive on every example.
+4. Test accuracy has small ups and downs (0.9815 to 0.9630). The test set
+   has only 108 images, so one image is about 0.9%. These changes are 1 to
+   2 images, which is noise.
+
