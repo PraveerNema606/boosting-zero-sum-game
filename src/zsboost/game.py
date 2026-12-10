@@ -1,6 +1,22 @@
 import numpy as np
 
 def run_game(M, eta, T):
+    """
+    Play the repeated game on M with multiplicative weights for T rounds.
+
+    Each round the tester has weights q over the examples. The voter picks the
+    stump with the best payoff against q, then the tester moves weight towards
+    the examples that stump got wrong (so the next stump has to fix them).
+
+    M    : (n_images, n_stumps) game matrix with entries +1 (right) / -1 (wrong)
+    eta  : learning rate of the tester; the experiments use sqrt(2 ln n / T)
+    T    : number of rounds
+
+    Returns (margin_history, p_bar, q):
+      margin_history : length T, entry t = minimum margin of the vote after t rounds
+      p_bar          : the final vote, how often each stump was picked / T
+      q              : the tester's final weights on the examples
+    """
     # T must be a whole number of at least 1, and eta must be a positive, finite number.
     if not isinstance(T, (int, np.integer)) or T < 1:
         raise ValueError("T must be a positive integer.")
