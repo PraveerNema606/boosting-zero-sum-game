@@ -350,3 +350,43 @@ with the LP optimum as a red dashed line.
 
 The margin starts at -1, becomes positive after about 150 rounds, approaches γ* from below, and ends at 0.064, only 0.009 below it.
 This is far smaller than the worst-case bound of 0.105.
+
+## Experiment 4: Accuracy of the vote
+
+**File:** `experiments/04_test_accuracy.py`
+**Run:** `python experiments/04_test_accuracy.py` (with `PYTHONPATH=src`)
+
+This experiment checks if the vote is really good at telling 3 from 8, not only on the training images but also on new ones.
+
+It loads the saved data from `results/data/`, plays a fresh repeated game for each number of rounds T in 10, 20, 50, 100, 200, 500, 1000, 2000, 5000 (with η = √(2 ln n / T)), and measures each final vote on the 249 training images and the 108 test images. It saves a table and a plot in `results/figures/`.
+
+### The table (`results/figures/accuracy_table.txt`)
+
+Each row is one vote. The columns are:
+
+- **min_margin**: the margin of the worst training image (positive means every training image is correct)
+- **train_acc**: fraction of the 249 training images classified correctly
+- **test_acc**: fraction of the 108 test images classified correctly
+- **stumps**: how many of the 128 stumps have nonzero weight
+  
+The table is in results/figures/accuracy_table.txt
+
+**Results:**
+- Voting beats a single stump: test accuracy goes from 0.889 to about 0.96–0.98.
+- The uniform vote is a coin flip (0.49), because each stump is cancelled by its twin.
+- The game's minimum margin climbs from −0.20 to 0.0688, close to the LP value γ\* = 0.0729, which no vote can beat.
+- Once the minimum margin is above 0, every training image is correct (train_acc = 1.0000).
+
+***<ins>So the answer to the project's first question is yes: a vote can be positive on every example.</ins>***
+
+### The plot (`results/figures/accuracy_vs_rounds.png`)
+The x-axis is the number of rounds T (log scale).
+
+**Left panel:** minimum training margin of the game's vote. It rises toward the red dashed line (the LP optimum γ\*) and crosses 0 between T=20 and T=50, the point from which every training image is classified correctly. This repeats the curve of experiment 3, using a separate run for each T.
+
+**Right panel:** training accuracy (blue) and test accuracy (orange).
+- Training accuracy reaches 1.0 from T=50 and stays there.
+- Test accuracy settles at 0.963 (104 of 108 images) from T=200, the same as the LP vote.
+- The early ups and downs of the test line are 1 to 3 images out of 108 (one image is about 0.9%), so they are noise and should not be used to choose T.
+
+**Takeaway:** more rounds make the *margin* better, which is what the game optimises. Accuracy is a side effect, and it is already good after about 50 rounds.
