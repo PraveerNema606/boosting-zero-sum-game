@@ -1,3 +1,8 @@
+# Compare the margin-based generalisation bound with the real test error.
+# Plays the game for T=5000 rounds, takes theta = the minimum training margin of the vote,
+# and prints: bound = (fraction of training margins <= theta) + sqrt(ln n * ln|H| / (n theta^2)).
+# The bound is much larger than the actual test error, so it is valid but loose.
+# Run from the repo root:  PYTHONPATH=src python experiments/07_margin_bound.py
 import numpy as np
 from zsboost.data import load_digits_38
 from zsboost.stumps import build_M
