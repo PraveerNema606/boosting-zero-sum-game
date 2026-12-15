@@ -390,3 +390,37 @@ The x-axis is the number of rounds T (log scale).
 - The early ups and downs of the test line are 1 to 3 images out of 108 (one image is about 0.9%), so they are noise and should not be used to choose T.
 
 **Takeaway:** more rounds make the *margin* better, which is what the game optimises. Accuracy is a side effect, and it is already good after about 50 rounds.
+
+## Optional investigation: a contradictory image
+### The question
+What happens if the training set contains the **same image twice with opposite labels**? We copy one training image, give the copy the opposite label, and ask three things:
+
+1. What must happen to the best minimum margin γ\*?
+2. Can we predict the LP value before computing it?
+3. Where does the repeated game put its weight?
+
+The copy has the same stump predictions but the opposite label, so its row in M is minus the original row. For every stump, one of the two copies is right and the other is wrong, so no vote can be right on both.
+
+### The prediction
+**γ\* = 0 exactly** (Theorem 6).
+
+- **At most 0:** the two copies have opposite margins, so for any vote one of them is 0 or less.
+- **At least 0:** every stump has a flipped twin, so the uniform vote has margin 0 on every image (Theorem 3).
+
+So the best minimum margin drops from 0.0729 (clean) to 0. By Theorem 2 this is the case where the tester wins: putting weight ½ on each copy makes every stump's payoff 0. We therefore expect the repeated game to put almost all of the tester's weight on the two copies, and its minimum margin to approach 0 from below without ever becoming positive.
+
+### Files for this part
+| File | What it does |
+|---|---|
+| `theorems/Theorem6.pdf` | proof that a contradictory pair makes γ\* = 0 |
+| `tests/test_contradictory.py` | checks on the 3×3 matrix (and on the digits matrix) that adding a flipped copy of a row makes the LP value exactly 0 |
+| `experiments/05_contradictory_lp_value.py` | adds the flipped copy of one training image, solves the primal LP (voter) and the dual LP (tester) for the clean and the contradictory matrix, and checks that the two values are equal in both cases |
+| `experiments/06_contradictory_game.py` | plays the repeated game on the clean and on the contradictory matrix and draws the plot: minimum margin against the rounds for both, and the tester's weight on the two copies |
+| `results/figures/contradictory_game.png` | the plot made by experiment 6 |
+
+### How to run
+```
+PYTHONPATH=src python experiments/05_contradictory_lp_value.py
+PYTHONPATH=src python experiments/06_contradictory_game.py
+pytest tests/test_contradictory.py
+```
