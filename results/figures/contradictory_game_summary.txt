@@ -1,0 +1,10 @@
+LP value, clean matrix           : 0.0729
+LP value, contradictory matrix   : 0.0000
+game min margin after T=1000, clean: 0.0640  (gap to LP 0.0089)
+game min margin after T=1000, contr: 0.0000  (gap to LP 0.0000)
+Theorem 4 bound on the gap       : 0.1051
+test accuracy, clean vote        : 0.9630
+test accuracy, contradictory vote: 0.9722
+weight q on the contradictory pair: 0.9933  (uniform would be 0.0080)
+five largest weights in q (contr) : 0.4967 0.4967 0.0007 0.0007 0.0006
+largest weight in q (clean)       : 0.1112
