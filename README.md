@@ -1,5 +1,34 @@
 # Boosting-zero-sum-game
+## Repository structure
 
+```
+boosting-zero-sum-game/
+├── README.md                              explanation of the whole project
+├── src/zsboost/                           the code (a small Python package)
+│   ├── data.py                            loads digits 3 and 8, train/test split
+│   ├── stumps.py                          pixel stumps, twins, builds matrix M
+│   ├── lp.py                              primal and dual LP solvers
+│   ├── game.py                            the repeated game (multiplicative weights)
+│   └── metrics.py                         margins, predictions, accuracy
+├── tests/                                 checks that the code is correct (pytest)
+│   ├── test_lp.py                         LP on the 3×3 hand example
+│   ├── test_game.py                       repeated game on the 3×3 example
+│   ├── test_data_stumps.py                data split, stumps and matrix M
+│   ├── test_metrics.py                    margins and accuracy
+│   ├── test_edge_cases.py                 hand checks and bad inputs
+│   └── test_contradictory.py              LP value with a contradictory image
+├── experiments/                           scripts that produce the results
+│   ├── 01_toy_lp_vs_game.py               LP vs game on the 3×3 example
+│   ├── 02_digits_lp_value.py              LP value on the digits matrix
+│   ├── 03_digits_lp_vs_game_plotting.py   game vs LP optimum, plot
+│   ├── 04_test_accuracy.py                accuracy table and plot
+│   ├── 05_contradictory_lp_value.py       LP value with a flipped copy
+│   └── 06_contradictory_game.py           game on contradictory data, plot
+├── results/
+│   ├── data/                              saved matrix M and train/test arrays
+│   └── figures/                           plots and tables made by the experiments
+└── theorems/                              proofs (PDF) and their statements
+```
 ## Some basic definitions used in project:
 
 **Stump:** A very simple classifier. It looks at one yes/no test (for example, "is this pixel bright?") and predicts +1 or -1.
