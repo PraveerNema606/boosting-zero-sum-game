@@ -523,3 +523,38 @@ It copies image 0 with the opposite label (a new row equal to minus row 0 of M),
 - No stump can be right on both copies, so the tester keeps pushing on them, and the other images are almost ignored.
 
 **Takeaway:** one contradictory pair is enough to remove the guarantee that some vote is correct on every training image (γ\* = 0), and the game puts almost all its attention on that pair. It barely changes the test accuracy. This confirms the prediction and Theorem 6.
+## Extension: guess a handwritten 3 or 8 (Experiment 7)
+
+This is an extra beyond the project brief. It takes **one photo or scan of a handwritten 3 or 8** and guesses which digit it is, using the best vote from the LP (the one with the largest minimum margin, γ* = 0.0729).
+
+### How it works
+
+1. **Photo to 8x8 numbers** (`src/zsboost/preprocess.py`). The scikit-learn digits are 8x8 grids with values 0 to 16, where ink is high and paper is 0. The code does the same to any picture: it puts a transparent background on white paper, flips the colours if the ink is dark, crops to the digit, centres it in a square, shrinks it to 8x8 and scales the strongest pixel to 16.
+2. **Vote** (`experiments/07_predict_my_digit.py`). The 128 stumps (64 pixels, both directions, threshold 8) vote with the LP weights p. The score is the weighted vote, between -1 and +1.
+3. **Answer.** A positive score means **8** and a negative score means **3**. The further from 0, the more the stumps agree. A score of exactly 0 counts as 8, the same rule as in `metrics.py`.
+
+### How to run
+
+Needs Pillow (once): `pip install pillow`
+
+1. Make a folder `my_digits/` at the top of the repo and put your pictures in it (`.jpg`, `.jpeg` or `.png`; any file name works). The folder is in `.gitignore`, so photos are not pushed.
+2. Run from the repo root (PowerShell):
+
+```
+$env:PYTHONPATH="src"; python experiments/07_predict_my_digit.py
+```
+
+It prints, for each picture, the 8x8 grid the stumps see (`#` = pixel at least 8), the score and the prediction, then a summary list at the end.
+
+To check the pipeline without any photo:
+
+```
+$env:PYTHONPATH="src"; python experiments/07_predict_my_digit.py --demo
+```
+
+This draws each of the 108 test digits as a 200x200 picture and sends it through the same steps. It gives **0.963**, the same as the direct test accuracy, so the photo step loses nothing on clean pictures.
+### Limits
+
+- The model has only ever seen **3 and 8**. Any other digit will still be labelled 3 or 8.
+- Each stump looks at one fixed pixel, so a digit that is off-centre, tilted or very small can fail.
+- For best results: thick dark pen, plain white paper, one digit per picture, digit filling most of the frame.
